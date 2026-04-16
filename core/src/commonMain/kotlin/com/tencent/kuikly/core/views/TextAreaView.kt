@@ -137,7 +137,10 @@ open class TextAreaView : DeclarativeBaseView<TextAreaAttr, TextAreaEvent>(), Me
     fun cursorIndex(callback: (cursorIndex: Int) -> Unit) {
         performTaskWhenRenderViewDidLoad {
             renderView?.callMethod("getCursorIndex", "") {
-                val index = it?.optInt("cursorIndex") ?: -1
+                val data = runCatching {
+                    JSONObject(it.toString())
+                }.getOrNull()
+                val index = data?.optInt("cursorIndex") ?: -1
                 callback(index)
             }
         }

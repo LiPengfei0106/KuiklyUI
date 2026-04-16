@@ -19,16 +19,21 @@ import com.tencent.kuikly.core.global.GlobalFunctions
 import com.tencent.kuikly.core.layout.Frame
 import com.tencent.kuikly.core.manager.BridgeManager
 import com.tencent.kuikly.core.manager.PagerManager
-import com.tencent.kuikly.core.module.CallbackFn
+import com.tencent.kuikly.core.module.AnyCallbackFn
 import com.tencent.kuikly.core.module.CallbackRef
 import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
 
-class RenderView(private val pagerId: String, private val viewRef: Int, private val viewName: String) {
+class RenderView(
+    private val pagerId: String,
+    private val viewRef: Int,
+    private val viewName: String
+) {
 
     var currentFrame: Frame = Frame.zero
 
     var didLayout = false
-       private set
+        private set
+
     init {
         BridgeManager.createRenderView(pagerId, viewRef, viewName)
     }
@@ -51,18 +56,22 @@ class RenderView(private val pagerId: String, private val viewRef: Int, private 
         BridgeManager.setShadowForView(pagerId, viewRef)
     }
 
-    fun callMethod(methodName: String, params: String? = null, callback: CallbackFn? = null) {
+    fun callMethod(methodName: String, params: String? = null, callback: AnyCallbackFn? = null) {
         var callbackRef: CallbackRef? = null
         val peekedCallbackRef = GlobalFunctions.peekNextRef()
         callback?.also { cb ->
             callbackRef = GlobalFunctions.createFunction(pagerId) { data ->
                 val trace = PagerManager.getPagerEventTrace(pagerId)
                 trace?.onViewCallbackStart(viewName, viewRef, methodName, peekedCallbackRef)
-                var res : JSONObject? = null
-                if (data != null && data is String) {
-                    res = JSONObject(data)
+                try {
+                    var res: JSONObject? = null
+                    if (data != null && data is String) {
+                        res = JSONObject(data)
+                    }
+                    cb(res)
+                } catch (e: Exception) {
+                    cb(data)
                 }
-                cb(res)
                 trace?.onViewCallbackEnd(viewName, viewRef, methodName, peekedCallbackRef)
                 false
             }

@@ -20,7 +20,7 @@ import com.tencent.kuikly.core.collection.fastArrayListOf
 import com.tencent.kuikly.core.layout.FlexNode
 import com.tencent.kuikly.core.layout.Frame
 import com.tencent.kuikly.core.manager.PagerManager
-import com.tencent.kuikly.core.module.CallbackFn
+import com.tencent.kuikly.core.module.AnyCallbackFn
 import com.tencent.kuikly.core.module.IModuleAccessor
 import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
 import com.tencent.kuikly.core.utils.checkThread
@@ -209,7 +209,7 @@ abstract class AbstractBaseView<A : Attr, E : Event> : BaseObject(), IViewPublic
         }
     }
 
-    protected fun callRenderViewMethod(methodName: String, params: String? = null, callback: CallbackFn? = null) {
+    protected fun callRenderViewMethod(methodName: String, params: String? = null, callback: AnyCallbackFn? = null) {
         performTaskWhenRenderViewDidLoad {
             renderView?.callMethod(methodName, params, callback)
         }

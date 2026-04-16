@@ -301,7 +301,9 @@ abstract class DeclarativeBaseView<A : Attr, E : Event> : AbstractBaseView<A, E>
                 .put("type", type.value)
                 .put("sampleSize", max(1, sampleSize))
                 .toString()
-            renderView?.callMethod("toImage", params, callback)
+            renderView?.callMethod("toImage", params) {
+                callback(JSONObject(it.toString()))
+            }
         }
     }
 }

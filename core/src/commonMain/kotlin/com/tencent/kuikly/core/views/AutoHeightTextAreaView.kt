@@ -26,6 +26,7 @@ import com.tencent.kuikly.core.layout.FlexPositionType
 import com.tencent.kuikly.core.layout.MeasureFunction
 import com.tencent.kuikly.core.layout.MeasureOutput
 import com.tencent.kuikly.core.layout.isUndefined
+import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
 import com.tencent.kuikly.core.views.shadow.TextShadow
 
 class AutoHeightTextAreaView(val singleLine: Boolean = false) :
@@ -111,7 +112,10 @@ class AutoHeightTextAreaView(val singleLine: Boolean = false) :
     fun cursorIndex(callback: (cursorIndex: Int) -> Unit) {
         performTaskWhenRenderViewDidLoad {
             renderView?.callMethod("getCursorIndex", "") {
-                val index = it?.optInt("cursorIndex") ?: -1
+                val data = runCatching {
+                    JSONObject(it.toString())
+                }.getOrNull()
+                val index = data?.optInt("cursorIndex") ?: -1
                 callback(index)
             }
         }
